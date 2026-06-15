@@ -13,12 +13,10 @@ class StyleRequest(BaseModel):
 
 
 @router.post("/style-me")
-def style_me(request: StyleRequest):
+def style_me(
+    request: StyleRequest
+):
 
-    result = agent.recommend(
+    return agent.recommend(
         request.prompt
     )
-
-    return {
-        "result": result
-    }

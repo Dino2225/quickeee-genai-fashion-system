@@ -10,7 +10,6 @@ from app.cache.semantic_cache import (
     save_response
 )
 
-
 genai.configure(
     api_key=settings.GEMINI_API_KEY
 )
@@ -28,7 +27,7 @@ class StylistAgent:
 
     def recommend(
         self,
-        user_prompt
+        user_prompt: str
     ):
 
         # CHECK CACHE FIRST
@@ -42,7 +41,9 @@ class StylistAgent:
                 "Returning cached response..."
             )
 
-            return cached_response
+            return json.loads(
+                cached_response
+            )
 
         # RETRIEVE PRODUCTS
         products = self.retriever.retrieve(
@@ -50,7 +51,7 @@ class StylistAgent:
         )
 
         prompt = f"""
-You are a luxury fashion stylist.
+You are an elite luxury fashion stylist.
 
 USER REQUEST:
 {user_prompt}
@@ -60,30 +61,54 @@ AVAILABLE PRODUCTS:
 
 TASK:
 
-1. Select best matching items.
+1. Select the best matching item(s).
 2. Calculate total price.
 3. Explain styling choices.
+4. Return VALID JSON ONLY.
+5. Do not wrap response inside markdown.
 
-Return JSON ONLY.
-
-Schema:
+Return format:
 
 {{
- "recommended_items": [],
- "total_price": 0,
- "stylist_note": ""
+    "recommended_items": [],
+    "total_price": 0,
+    "stylist_note": ""
 }}
 """
 
-        # GEMINI CALL
-        response = self.model.generate_content(
-            prompt
+        try:
+
+            response = self.model.generate_content(
+                prompt
+            )
+
+        except Exception as e:
+
+            print(f"Gemini Error: {e}")
+
+            return {
+                "recommended_items": products[:3],
+                "total_price": sum(
+                    item["metadata"].get("price", 0)
+                    for item in products[:3]
+                ),
+                "stylist_note":
+                    "Gemini quota exceeded. Returning retrieval-only recommendations."
+            }
+
+        response_text = (
+            response.text
+            .replace("```json", "")
+            .replace("```", "")
+            .strip()
         )
 
-        # SAVE TO CACHE
+        # SAVE CLEAN JSON TO CACHE
         save_response(
             user_prompt,
-            response.text
+            response_text
         )
 
-        return response.text
+        return json.loads(
+            response_text
+        )
