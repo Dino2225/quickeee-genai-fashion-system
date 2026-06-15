@@ -5,6 +5,11 @@ import google.generativeai as genai
 from app.config.settings import settings
 from app.rag.retriever import FashionRetriever
 
+from app.cache.semantic_cache import (
+    get_cached_response,
+    save_response
+)
+
 
 genai.configure(
     api_key=settings.GEMINI_API_KEY
@@ -26,6 +31,20 @@ class StylistAgent:
         user_prompt
     ):
 
+        # CHECK CACHE FIRST
+        cached_response = get_cached_response(
+            user_prompt
+        )
+
+        if cached_response:
+
+            print(
+                "Returning cached response..."
+            )
+
+            return cached_response
+
+        # RETRIEVE PRODUCTS
         products = self.retriever.retrieve(
             user_prompt
         )
@@ -56,8 +75,15 @@ Schema:
 }}
 """
 
+        # GEMINI CALL
         response = self.model.generate_content(
             prompt
+        )
+
+        # SAVE TO CACHE
+        save_response(
+            user_prompt,
+            response.text
         )
 
         return response.text
