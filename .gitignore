@@ -1,19 +1,40 @@
+# Virtual Environment
 venv/
+
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
 
+# Environment Variables
 .env
 
-playwright-report/
-logs/
-
+# VS Code
 .vscode/
 
+# Logs
+logs/
+
+# Playwright
+playwright-report/
+
+# Scraped Raw Data
 data/raw/
 
+# Generated Product Catalog
+data/products.json
+
+# ChromaDB Vector Store
+chroma_db/
+
+# Semantic Cache
+cache/
+
+# Debug Files
 debug*.html
 *_debug.html
 
-chroma_db/
-
-.env
+# OS Files
+.DS_Store
+Thumbs.db
