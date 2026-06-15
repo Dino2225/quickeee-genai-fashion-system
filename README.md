@@ -4,8 +4,6 @@
 
 Production-grade AI-powered fashion recommendation and scraping system.
 
-
-
 \## Stack
 
 
